@@ -32,7 +32,7 @@ DIST_DIR = ROOT / "dist"
 ASSETS_DIR = ROOT / "assets"
 
 PLUGIN_UUID = "io.github.prgrow.workspacedeck"
-PLUGIN_VERSION = "1.0.1.0"
+PLUGIN_VERSION = "1.0.2.0"
 APP_ORDER = ["sheets", "docs", "slides", "gmail", "calendar", "drive", "meet"]
 
 DEVICES = {
