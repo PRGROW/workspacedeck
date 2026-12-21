@@ -32,7 +32,7 @@ DIST_DIR = ROOT / "dist"
 ASSETS_DIR = ROOT / "assets"
 
 PLUGIN_UUID = "io.github.prgrow.workspacedeck"
-PLUGIN_VERSION = "1.0.0.0"
+PLUGIN_VERSION = "1.0.1.0"
 APP_ORDER = ["sheets", "docs", "slides", "gmail", "calendar", "drive", "meet"]
 
 DEVICES = {
@@ -112,16 +112,15 @@ def _make_plugin_icon(size: int) -> Image.Image:
 
 
 def _make_mono_icon(size: int, kind: str) -> Image.Image:
-    """Render crisp light monochrome sidebar icons (category & action list)."""
+    """Render pure white (#FFFFFF) monochrome sidebar icons (Marketplace compliant)."""
     sc = 4
     w = size * sc
     img = Image.new("RGBA", (w, w), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    fg = (224, 232, 240, 255)
+    fg = (255, 255, 255, 255)
     sw = max(2, w // 12)
 
     if kind == "category":
-        # 2x2 rounded grid representing WorkspaceDeck
         pad = int(w * 0.14)
         gap = int(w * 0.10)
         cell = (w - 2 * pad - gap) // 2
@@ -131,19 +130,17 @@ def _make_mono_icon(size: int, kind: str) -> Image.Image:
                 x0 = pad + ix * (cell + gap)
                 y0 = pad + iy * (cell + gap)
                 if ix == 1 and iy == 1:
-                    d.rounded_rectangle([x0, y0, x0 + cell, y0 + cell], radius=r, fill=(52, 211, 153, 255))
+                    d.rounded_rectangle([x0, y0, x0 + cell, y0 + cell], radius=r, fill=fg)
                 else:
                     d.rounded_rectangle([x0, y0, x0 + cell, y0 + cell], radius=r, outline=fg, width=sw)
     elif kind == "auto":
-        # Auto-sync arrows / bolt
         cx, cy = w // 2, w // 2
         r = int(w * 0.34)
         d.arc([cx - r, cy - r, cx + r, cy + r], start=35, end=215, fill=fg, width=sw)
-        d.arc([cx - r, cy - r, cx + r, cy + r], start=215, end=395, fill=(52, 211, 153, 255), width=sw)
-        br = int(w * 0.18)
+        d.arc([cx - r, cy - r, cx + r, cy + r], start=215, end=395, fill=fg, width=sw)
+        br = int(w * 0.16)
         d.ellipse([cx - br, cy - br, cx + br, cy + br], fill=fg)
     else:  # jump
-        # Arrow jumping into grid
         pad = int(w * 0.16)
         d.rounded_rectangle([pad, pad, w - pad, w - pad], radius=max(2, w // 6), outline=fg, width=sw)
         mid = w // 2
@@ -215,7 +212,7 @@ def build_action_json(
         return {
             "ActionID": aid,
             "LinkedTitle": True,
-            "Name": "Auto-Switch Status / Toggle",
+            "Name": "Auto-Switch Toggle",
             "Plugin": {"Name": "WorkspaceDeck", "UUID": PLUGIN_UUID, "Version": PLUGIN_VERSION},
             "Resources": None,
             "Settings": {},
