@@ -1,0 +1,80 @@
+name: Build & Release WorkspaceDeck Plugin
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install Python build dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Build WorkspaceDeck.streamDeckPlugin (profiles, icons & WinWatcher)
+        run: python build_plugin.py
+
+      - name: Run Node.js 24 matcher and icon tests
+        run: node --test tests/matcher.test.mjs
+
+      - name: Run Python plugin package validation tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Upload plugin artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: WorkspaceDeck-streamDeckPlugin
+          path: dist/WorkspaceDeck.streamDeckPlugin
+          if-no-files-found: error
+
+      - name: Publish GitHub Release on tag push
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $notes = @'
+          ## WorkspaceDeck __TAG__ — Auto-Switching Google Workspace Plugin for Stream Deck
+
+          Double-click **`WorkspaceDeck.streamDeckPlugin`** below to install into Elgato Stream Deck (v6.5+ / v7 / v8 on **Windows** and **macOS**).
+
+          ### Highlights
+          - **Instant Tab-Aware Auto-Switching:** Watches your active browser tab title locally (**zero browser extensions, zero cloud, zero API keys**) and flips automatically between **Google Sheets, Google Docs, Google Slides, Gmail, Google Calendar, Google Drive, and Google Meet**.
+          - **0% Idle CPU on Windows & Native macOS Support:** Uses an event-driven Win32 `SetWinEventHook` helper (`win-watcher.exe`) on Windows and lightweight JXA (`osascript`) tab detection on macOS.
+          - **All 5 Stream Deck Models Included:** Unified multi-page profiles for **Stream Deck XL** (14 pages), **MK.2 / Classic** (21 pages), **+** (28 pages), **Neo** (28 pages), and **Mini** (28 pages) for both **Windows** and **macOS**.
+          - **Live Status Key & Property Inspector:** Dynamic dark-glass `Auto-Switch Status / Toggle` key, scoped intra-app pagination, optional *Return to previous profile on leave*, debounce slider, per-deck toggles, and 1-click *Quick Test Switch*.
+          '@ -replace '__TAG__', $tag
+
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          Set-Content -Path $notesFile -Value $notes -Encoding utf8
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist/WorkspaceDeck.streamDeckPlugin --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            gh release edit $tag --title "WorkspaceDeck $tag" --notes-file $notesFile
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            gh release create $tag dist/WorkspaceDeck.streamDeckPlugin --title "WorkspaceDeck $tag" --notes-file $notesFile
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

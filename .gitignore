@@ -1,0 +1,15 @@
+# Built binaries and generated plugin artifacts (rebuilt by build_plugin.py / CI)
+dist/
+plugin/profiles/
+plugin/imgs/
+plugin/bin/win-watcher.exe
+plugin/bin/page-map.json
+
+# Python / OS / IDE noise
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+*.log

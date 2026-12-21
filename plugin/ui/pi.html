@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>WorkspaceDeck Settings</title>
+  <style>
+    :root {
+      --bg: #2d2d2d;
+      --card: #232323;
+      --border: #3a3a3a;
+      --text: #e6ecf2;
+      --muted: #9aa5b1;
+      --accent: #22c55e;
+      --input-bg: #1a1a1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px 12px 18px;
+      background: var(--bg);
+      color: var(--text);
+      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #172721;
+      color: #4ade80;
+      border: 1px solid #22c55e55;
+    }
+    .pill.idle {
+      background: #1f2630;
+      color: #94a3b8;
+      border-color: #47556966;
+    }
+    .pill.paused {
+      background: #2f2210;
+      color: #fbbf24;
+      border-color: #f59e0b66;
+    }
+    .window-title {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: var(--input-bg);
+      padding: 5px 7px;
+      border-radius: 4px;
+      border: 1px solid #303030;
+    }
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+    select, input[type="number"] {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+    input[type="number"] { width: 78px; }
+    select { min-width: 145px; }
+    .hint {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+    .btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 5px;
+      border: 1px solid #22c55e88;
+      background: #143224;
+      color: #dcfce7;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1a4230; }
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .app-btn {
+      padding: 5px 4px;
+      border-radius: 4px;
+      border: 1px solid #424242;
+      background: #1b1b1b;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .app-btn:hover { border-color: #64748b; background: #262626; }
+    .deck-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <!-- Live Tab Watcher Status -->
+  <div class="card">
+    <div class="card-title">Live Tab Watcher</div>
+    <div class="status-row">
+      <span id="detectedBadge" class="pill idle">None (Idle)</span>
+      <span id="modeBadge" class="pill">AUTO ON</span>
+    </div>
+    <div id="windowTitle" class="window-title" title="">Waiting for browser window...</div>
+  </div>
+
+  <!-- Action-specific settings (only shown for Workspace App Jump) -->
+  <div id="appJumpCard" class="card hidden">
+    <div class="card-title">Jump Button Target</div>
+    <div class="field">
+      <span>Workspace App</span>
+      <select id="targetApp">
+        <option value="sheets">Google Sheets</option>
+        <option value="docs">Google Docs</option>
+        <option value="slides">Google Slides</option>
+        <option value="gmail">Gmail</option>
+        <option value="calendar">Google Calendar</option>
+        <option value="drive">Google Drive</option>
+        <option value="meet">Google Meet</option>
+      </select>
+    </div>
+    <div class="field">
+      <span>Page Offset (0 = Main)</span>
+      <input id="pageOffset" type="number" min="0" max="3" step="1" value="0" />
+    </div>
+    <div class="field">
+      <label class="check">
+        <input id="keepStaticIcon" type="checkbox" />
+        <span>Keep static / custom icon</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Global Auto-Switch Settings -->
+  <div class="card">
+    <div class="card-title">Auto-Switch Behavior</div>
+    <div class="field">
+      <label class="check">
+        <input id="autoSwitch" type="checkbox" checked />
+        <span>Auto-switch on browser tab change</span>
+      </label>
+    </div>
+    <div class="field">
+      <label class="check">
+        <input id="returnOnLeave" type="checkbox" />
+        <span>Return to previous profile when leaving Workspace</span>
+      </label>
+    </div>
+    <div class="field">
+      <label class="check">
+        <input id="requireBrowser" type="checkbox" checked />
+        <span>Only match browser windows (ignore Notepad, etc.)</span>
+      </label>
+    </div>
+    <div class="field">
+      <span>Switch delay (ms)</span>
+      <input id="debounceMs" type="number" min="0" max="2000" step="50" value="250" />
+    </div>
+  </div>
+
+  <!-- Connected Stream Decks & Profile Install -->
+  <div class="card">
+    <div class="card-title">Connected Stream Decks</div>
+    <div id="deckList" class="deck-list">
+      <span class="hint">Detecting connected Stream Decks...</span>
+    </div>
+    <button id="installBtn" class="btn" type="button">Install / Re-Activate WorkspaceDeck Profile</button>
+    <p class="hint">100% local matching &mdash; zero browser extensions, zero cloud, zero API keys.</p>
+  </div>
+
+  <!-- Quick Test Switch -->
+  <div class="card">
+    <div class="card-title">Quick Test Switch</div>
+    <div class="app-grid">
+      <button class="app-btn" data-app="sheets" style="border-top:2px solid #22c55e">Sheets</button>
+      <button class="app-btn" data-app="docs" style="border-top:2px solid #3b82f6">Docs</button>
+      <button class="app-btn" data-app="slides" style="border-top:2px solid #f59e0b">Slides</button>
+      <button class="app-btn" data-app="gmail" style="border-top:2px solid #ef4444">Gmail</button>
+      <button class="app-btn" data-app="calendar" style="border-top:2px solid #0ea5e9">Calendar</button>
+      <button class="app-btn" data-app="drive" style="border-top:2px solid #10b981">Drive</button>
+      <button class="app-btn" data-app="meet" style="border-top:2px solid #14b8a6">Meet</button>
+    </div>
+  </div>
+
+  <script src="pi.js"></script>
+</body>
+</html>

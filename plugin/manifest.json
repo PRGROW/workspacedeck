@@ -1,0 +1,139 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "io.github.prgrow.workspacedeck",
+  "Name": "WorkspaceDeck",
+  "Version": "1.0.0.0",
+  "Author": "PRGROW",
+  "Description": "Auto-switching Google Workspace plugin for Stream Deck. Watches your active browser tab locally (zero extensions, zero cloud) and switches between Sheets, Docs, Slides, Gmail, Calendar, Drive, and Meet automatically.",
+  "URL": "https://github.com/PRGROW/workspacedeck",
+  "Icon": "imgs/plugin-icon",
+  "Category": "WorkspaceDeck",
+  "CategoryIcon": "imgs/category",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "CodePath": "bin/plugin.mjs",
+  "PropertyInspectorPath": "ui/pi.html",
+  "Actions": [
+    {
+      "UUID": "io.github.prgrow.workspacedeck.auto-switch",
+      "Name": "Auto-Switch Status / Toggle",
+      "Tooltip": "Displays the active Google Workspace app detected in your browser; press to pause or resume auto-switching.",
+      "Icon": "imgs/action-auto",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/key-auto",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.prgrow.workspacedeck.app-tab",
+      "Name": "Workspace App Jump",
+      "Tooltip": "Jump directly to any Google Workspace app page inside WorkspaceDeck.",
+      "Icon": "imgs/action-jump",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "States": [
+        {
+          "Image": "imgs/key-jump",
+          "TitleAlignment": "bottom",
+          "FontSize": 10
+        }
+      ]
+    }
+  ],
+  "Profiles": [
+    {
+      "Name": "profiles/WorkspaceDeck XL (Windows)",
+      "DeviceType": 2,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck MK2 (Windows)",
+      "DeviceType": 0,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck Plus (Windows)",
+      "DeviceType": 7,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck Neo (Windows)",
+      "DeviceType": 9,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck Mini (Windows)",
+      "DeviceType": 1,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck XL (macOS)",
+      "DeviceType": 2,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck MK2 (macOS)",
+      "DeviceType": 0,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck Plus (macOS)",
+      "DeviceType": 7,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck Neo (macOS)",
+      "DeviceType": 9,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    },
+    {
+      "Name": "profiles/WorkspaceDeck Mini (macOS)",
+      "DeviceType": 1,
+      "Readonly": false,
+      "DontAutoSwitchWhenInstalled": true,
+      "AutoInstall": false
+    }
+  ]
+}
