@@ -51,7 +51,7 @@ class TestWorkspaceDeckPackage(unittest.TestCase):
     def test_manifest_and_core_files(self):
         m = self.manifest
         self.assertEqual(m["UUID"], PLUGIN_UUID)
-        self.assertEqual(m["SDKVersion"], 2)
+        self.assertEqual(m["SDKVersion"], 3)
         self.assertEqual(m["Nodejs"]["Version"], "24")
         self.assertEqual(m["CodePath"], "bin/plugin.mjs")
         self.assertEqual(m["PropertyInspectorPath"], "ui/pi.html")
