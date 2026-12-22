@@ -122,6 +122,16 @@ workspacedeck/
 
 ---
 
+## More Local-First Tools from PRGROW
+
+Explore the full [PRGROW Software Suite](https://prgrow.github.io/prgrow-marketplace-docs/) at [github.com/PRGROW](https://github.com/PRGROW) — zero cloud, zero subscriptions:
+
+- **Use Microsoft 365 & Excel too?** Check out **[OfficeDeck Pro](https://prgrow.github.io/prgrow-marketplace-docs/officedeck-pro/)** — auto-switching Stream Deck suite for Excel, Word, PowerPoint, Outlook & OneNote (desktop + web).
+- **Free Universal Meeting Controller:** **[CallDeck](https://github.com/PRGROW/calldeck)** — real OS hardware mic mute LED sync, Push-to-Talk & Stream Deck + dials across Teams, Zoom, Meet, Discord, Slack & Webex ([Interactive Demo](https://prgrow.github.io/calldeck/)).
+- **Windows 11 Desktop Utilities (7-Day Free Trials on Microsoft Store):** **[ClipVault](https://prgrow.github.io/prgrow-marketplace-docs/clipvault/)** (persistent searchable clipboard & snippets) · **[SnapDesk](https://prgrow.github.io/prgrow-marketplace-docs/snapdesk/)** (multi-monitor window layouts) · **[DeskSwitch](https://prgrow.github.io/prgrow-marketplace-docs/deskswitch/)** · **[MixTray](https://prgrow.github.io/prgrow-marketplace-docs/mixtray/)** · **[VitalsBar](https://prgrow.github.io/prgrow-marketplace-docs/vitalsbar/)** · **[CallGuard](https://prgrow.github.io/prgrow-marketplace-docs/callguard/)**.
+
+---
+
 ## License
 
 MIT License — free for personal and commercial use. See [LICENSE](LICENSE).
