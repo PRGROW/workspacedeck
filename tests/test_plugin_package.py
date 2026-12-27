@@ -143,25 +143,28 @@ class TestWorkspaceDeckPackage(unittest.TestCase):
                     self.assertEqual(len(actions), DEVICES[dev_id]["cols"] * DEVICES[dev_id]["rows"])
 
                     for coord, act in actions.items():
-                        img_rel = act["States"][0]["Image"]
-                        img_arc = f"{sd_root}Profiles/{pfolder}/{img_rel}"
-                        self.assertIn(img_arc, pnames, f"Missing image {img_arc}")
-                        if idx == 0 and coord == "0,0":
-                            im = Image.open(BytesIO(pz.read(img_arc)))
-                            self.assertEqual(im.size, (144, 144))
-
+                        st0 = act["States"][0]
                         if act["UUID"] == f"{PLUGIN_UUID}.auto-switch":
+                            self.assertNotIn("Image", st0, f"Live auto-switch in {prof_rel} must not set State.Image")
                             auto_switch_apps.add(app_id)
-                        elif act["UUID"] == f"{PLUGIN_UUID}.app-tab":
-                            s = act["Settings"]
-                            self.assertEqual(s["target_app"], app_id)
-                            self.assertTrue(s["keep_static_icon"])
-                            self.assertIn(s["page_offset"], range(pages_per_app))
-                        elif act["UUID"] == "com.elgato.streamdeck.system.hotkey":
-                            hk = act["Settings"]["Hotkeys"][0]
-                            if not is_mac:
-                                self.assertGreater(hk["VKeyCode"], 0, f"Invalid Win hotkey on {prof_rel} {coord}")
-                            self.assertGreater(hk["QTKeyCode"], 0, f"Invalid QTKeyCode on {prof_rel} {coord}")
+                        else:
+                            img_rel = st0["Image"]
+                            img_arc = f"{sd_root}Profiles/{pfolder}/{img_rel}"
+                            self.assertIn(img_arc, pnames, f"Missing image {img_arc}")
+                            if idx == 0 and coord == "0,0":
+                                im = Image.open(BytesIO(pz.read(img_arc)))
+                                self.assertEqual(im.size, (144, 144))
+
+                            if act["UUID"] == f"{PLUGIN_UUID}.app-tab":
+                                s = act["Settings"]
+                                self.assertEqual(s["target_app"], app_id)
+                                self.assertTrue(s["keep_static_icon"])
+                                self.assertIn(s["page_offset"], range(pages_per_app))
+                            elif act["UUID"] == "com.elgato.streamdeck.system.hotkey":
+                                hk = act["Settings"]["Hotkeys"][0]
+                                if not is_mac:
+                                    self.assertGreater(hk["VKeyCode"], 0, f"Invalid Win hotkey on {prof_rel} {coord}")
+                                self.assertGreater(hk["QTKeyCode"], 0, f"Invalid QTKeyCode on {prof_rel} {coord}")
 
                 self.assertEqual(auto_switch_apps, set(APP_ORDER), f"Missing auto-switch key for some app in {prof_rel}")
 

@@ -17,7 +17,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 import uuid
 import zipfile
 from PIL import Image, ImageDraw
@@ -32,7 +32,7 @@ DIST_DIR = ROOT / "dist"
 ASSETS_DIR = ROOT / "assets"
 
 PLUGIN_UUID = "io.github.prgrow.workspacedeck"
-PLUGIN_VERSION = "1.0.2.0"
+PLUGIN_VERSION = "1.0.3.0"
 APP_ORDER = ["sheets", "docs", "slides", "gmail", "calendar", "drive", "meet"]
 
 DEVICES = {
@@ -184,7 +184,7 @@ def generate_plugin_icons() -> None:
 # ---------------------------------------------------------------------------
 def build_action_json(
     spec: KeySpec,
-    img_name: str,
+    img_name: Optional[str],
     os_name: str,
     seed: str,
     *,
@@ -198,17 +198,30 @@ def build_action_json(
         "FontSize": 10,
         "FontStyle": "",
         "FontUnderline": False,
-        "Image": f"Images/{img_name}",
         "OutlineThickness": 2,
         "ShowTitle": False,
         "Title": spec.label,
         "TitleAlignment": "bottom",
         "TitleColor": "#ffffff",
     }
+    if img_name:
+        state["Image"] = f"Images/{img_name}"
     act = spec.action
     t = act["type"]
 
     if t == "auto_switch":
+        # IMPORTANT: Omit "Image" so Stream Deck allows dynamic setImage() live status updates!
+        live_state = {
+            "FontFamily": "",
+            "FontSize": 10,
+            "FontStyle": "",
+            "FontUnderline": False,
+            "OutlineThickness": 2,
+            "ShowTitle": False,
+            "Title": "",
+            "TitleAlignment": "bottom",
+            "TitleColor": "#ffffff",
+        }
         return {
             "ActionID": aid,
             "LinkedTitle": True,
@@ -217,7 +230,7 @@ def build_action_json(
             "Resources": None,
             "Settings": {},
             "State": 0,
-            "States": [state],
+            "States": [live_state],
             "UUID": f"{PLUGIN_UUID}.auto-switch",
         }
 
@@ -382,24 +395,35 @@ def build_unified_profile(
             for slot_idx, spec in enumerate(specs):
                 col = slot_idx % cols
                 row = slot_idx // cols
-                cache_key = (spec.label, spec.glyph, spec.cat)
-                if cache_key not in icon_cache:
-                    icon_img = render_icon(spec.label, spec.glyph, spec.cat)
-                    buf = BytesIO()
-                    icon_img.save(buf, format="PNG", optimize=True)
-                    icon_cache[cache_key] = buf.getvalue()
+                if spec.action["type"] == "auto_switch":
+                    actions[f"{col},{row}"] = build_action_json(
+                        spec,
+                        None,
+                        os_name,
+                        f"{seed_prefix}:p{global_idx}:{col},{row}",
+                        app_id=app_id,
+                        local_page_idx=local_idx,
+                        num_app_pages=num_app_pages,
+                    )
+                else:
+                    cache_key = (spec.label, spec.glyph, spec.cat)
+                    if cache_key not in icon_cache:
+                        icon_img = render_icon(spec.label, spec.glyph, spec.cat)
+                        buf = BytesIO()
+                        icon_img.save(buf, format="PNG", optimize=True)
+                        icon_cache[cache_key] = buf.getvalue()
 
-                img_name = f"p{global_idx}_{col}_{row}.png"
-                zf.writestr(f"{base}/Profiles/{p_folder}/Images/{img_name}", icon_cache[cache_key])
-                actions[f"{col},{row}"] = build_action_json(
-                    spec,
-                    img_name,
-                    os_name,
-                    f"{seed_prefix}:p{global_idx}:{col},{row}",
-                    app_id=app_id,
-                    local_page_idx=local_idx,
-                    num_app_pages=num_app_pages,
-                )
+                    img_name = f"p{global_idx}_{col}_{row}.png"
+                    zf.writestr(f"{base}/Profiles/{p_folder}/Images/{img_name}", icon_cache[cache_key])
+                    actions[f"{col},{row}"] = build_action_json(
+                        spec,
+                        img_name,
+                        os_name,
+                        f"{seed_prefix}:p{global_idx}:{col},{row}",
+                        app_id=app_id,
+                        local_page_idx=local_idx,
+                        num_app_pages=num_app_pages,
+                    )
 
             page_manifest = {
                 "Controllers": [{"Actions": actions, "Type": "Keypad"}],
